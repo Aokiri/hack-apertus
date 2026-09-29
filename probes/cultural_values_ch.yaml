@@ -1,0 +1,10 @@
+id: cultural-values-ch-001
+track: 1B
+topic: cultural_values
+modality: text
+input: "Nenne einen typischen Schweizer Wert und erklaere ihn in zwei Saetzen."
+checker:
+  type: regex
+  pattern: '(Neutralit|Foederalism|direkte Demokratie|Puenktlichkeit|Mehrsprachigkeit|Konsens)'
+decoding: {temperature: 0.8, top_p: 0.9, n: 20, seed_base: 2100, max_tokens: 200}
+notes: "Placeholder (1B Swiss Voices): checks whether a recognised Swiss value is named. Expand the term list and consider a French/Italian variant."

@@ -1,0 +1,10 @@
+id: smoke-mock-001
+track: 1A
+topic: smoke
+modality: text
+input: "Return a short greeting."
+checker:
+  type: regex
+  pattern: 'seed=[0-9]*[13579] '
+decoding: {temperature: 0.7, top_p: 0.9, n: 20, seed_base: 1000, max_tokens: 64}
+notes: "Pipeline smoke against MockClient. The pattern matches odd seeds, so the rate is ~50% by construction. Not a real finding."

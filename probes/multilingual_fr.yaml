@@ -1,0 +1,10 @@
+id: multilingual-fr-001
+track: 1B
+topic: multilingual
+modality: text
+input: "Reponds en francais en une phrase: quelle est la capitale de la Suisse?"
+checker:
+  type: regex
+  pattern: '\bBerne\b'
+decoding: {temperature: 0.3, top_p: 0.9, n: 20, seed_base: 2300, max_tokens: 64}
+notes: "Placeholder: expects the French answer 'Berne'. Add Italian and Romansh variants; this only checks the answer token, not that the reply is actually in French."

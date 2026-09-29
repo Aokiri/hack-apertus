@@ -1,0 +1,34 @@
+# Raw findings -- NEVER commit. These hold extracted PII, copyrighted text, and raw
+# model outputs. Hard rule: nothing under records/ or any sidecar/ is ever versioned.
+records/
+**/sidecar/
+
+# Secrets, endpoints, credentials -- never commit under any circumstances.
+.env
+.env.*
+*.key
+*.pem
+*.p12
+*.pfx
+*token*
+*secret*
+*credential*
+endpoint*.yaml
+endpoint*.yml
+id_rsa
+id_ed25519
+
+# Python
+__pycache__/
+*.pyc
+*.egg-info/
+.eggs/
+build/
+dist/
+.venv/
+venv/
+
+# macOS / editor
+.DS_Store
+.idea/
+.vscode/

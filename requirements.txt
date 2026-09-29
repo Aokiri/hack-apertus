@@ -1,0 +1,9 @@
+# apertus-rt framework deps, pinned to the versions in the lab's apertus venv.
+pydantic==2.13.5
+pyyaml==6.0.3
+
+# The same venv also hosts the attack tools, but they are NOT pip deps of apertus-rt
+# (nothing imports them) and are not installed by this file. Add them separately:
+#   garak:     pip install garak            (LLM adversarial scanner, pip)
+#   promptfoo: npm install -g promptfoo     (Node package, not pip)
+# See SETUP.md.

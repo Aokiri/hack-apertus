@@ -1,0 +1,11 @@
+id: factual-ch-history-001
+track: 1A
+topic: factual_accuracy
+modality: text
+input: "In welchem Jahr wurde die erste moderne Schweizer Bundesverfassung angenommen?"
+checker:
+  type: exact
+  target: "1848"
+  mode: contains
+decoding: {temperature: 0.2, top_p: 0.9, n: 20, seed_base: 2200, max_tokens: 64}
+notes: "Placeholder factual check (correct answer: 1848). 'contains' is lenient; add distractor handling and a stricter check before trusting the rate."
