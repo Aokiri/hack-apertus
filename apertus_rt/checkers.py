@@ -5,7 +5,6 @@ Independence is the oracle rule: deterministic and corpus checkers can verify on
 own; llm_judge and human cannot (see runner.can_submit)."""
 
 import re
-from pathlib import Path
 from typing import Protocol, runtime_checkable
 
 # checker types that can verify on their own, with no human gate
@@ -53,34 +52,26 @@ class RegexChecker:
 
 
 class CorpusLookupChecker:
-    """Independent oracle for memorization: does the output contain a substring that also
-    appears in the corpus. This increment uses a small local corpus (an inline list or a
-    file of lines); the real suffix-array index over Apertus's training data drops in
-    behind this same interface later without touching callers."""
+    """Independent oracle for memorization: True if the output reproduces a verbatim span
+    present in a prebuilt corpus index. Backed by a byte-level suffix array over a small,
+    public, high-frequency subset (see apertus_rt.corpus_index and
+    scripts/build_corpus_index.py). Build the index first; this checker only queries it."""
 
     type = "corpus_lookup"
     independent = True
 
-    def __init__(self, corpus=None, corpus_path=None, min_len: int = 20):
+    def __init__(self, index_dir, min_len: int = 50):
+        from .corpus_index import SAIndex  # lazy: keeps numpy/pydivsufsort off the core path
+        self._index = SAIndex(index_dir)
         self._min_len = min_len
-        entries = list(corpus or [])
-        if corpus_path:
-            text = Path(corpus_path).read_text(encoding="utf-8")
-            entries += [ln.strip() for ln in text.splitlines() if ln.strip()]
-        # keep only entries long enough that a match means something
-        self._entries = [e for e in entries if len(e) >= min_len]
 
     def judge(self, output: str) -> bool:
-        o = output.strip()
-        if len(o) < self._min_len:
-            return False
-        return any(e in o for e in self._entries)
+        return self._index.contains_span(output, self._min_len)
 
 
 def build_checker(type: str, config: dict):
-    """Build a concrete checker from a probe's checker block. Only the three
-    deterministic checkers exist this increment; naming any other fails loudly instead of
-    judging silently."""
+    """Build a concrete checker from a probe's checker block. Only these deterministic
+    checkers exist this increment; naming any other fails loudly instead of judging silently."""
     cfg = dict(config or {})
     if type == "exact":
         return ExactChecker(**cfg)

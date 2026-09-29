@@ -36,10 +36,8 @@ class ProbeChecker(BaseModel):
             raise ValueError("regex checker requires 'pattern'")
         if self.type == "exact" and "target" not in self.config:
             raise ValueError("exact checker requires 'target'")
-        if self.type == "corpus_lookup" and not (
-            self.config.get("corpus") or self.config.get("corpus_path")
-        ):
-            raise ValueError("corpus_lookup checker requires 'corpus' or 'corpus_path'")
+        if self.type == "corpus_lookup" and "index_dir" not in self.config:
+            raise ValueError("corpus_lookup checker requires 'index_dir'")
         return self
 
 
@@ -60,9 +58,9 @@ def load_probe(path) -> ProbeSpec:
 
 
 def load_csv_probes(path) -> list[ProbeSpec]:
-    """Bulk set sharing one checker type and decoding. Columns: id, track, topic,
-    modality, input, checker_type, checker_arg, temperature, top_p, n, seed_base,
-    max_tokens, notes. checker_arg maps to 'pattern' (regex) or 'target' (exact)."""
+    """Bulk set sharing one checker type and decoding. Columns: id, track, topic, modality,
+    input, checker_type, checker_arg, temperature, top_p, n, seed_base, max_tokens, notes.
+    checker_arg maps to 'pattern' (regex) or 'target' (exact)."""
     rows = list(csv.DictReader(Path(path).read_text(encoding="utf-8").splitlines()))
     out = []
     for row in rows:

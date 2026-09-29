@@ -3,6 +3,10 @@
 records/
 **/sidecar/
 
+# Backend B corpus subset + suffix-array index -- DATA, never commit. This is copyrighted
+# verbatim material (book openings, article text) and must not land in GitHub.
+corpus/
+
 # Secrets, endpoints, credentials -- never commit under any circumstances.
 .env
 .env.*

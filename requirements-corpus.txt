@@ -1,0 +1,11 @@
+# Backend B (corpus_lookup) tooling. Installed into the same apertus venv, but NOT imported
+# by the framework core (pydantic/pyyaml) -- the corpus_lookup checker imports these lazily.
+# Build-time (pull + suffix array) and query-time deps:
+numpy==2.5.3
+pydivsufsort==0.0.20
+huggingface-hub==2.0.0
+pyarrow==25.0.1
+
+# infini-gram is installed for the future full-corpus scale-up but is NOT used by backend B
+# (byte-level SA was chosen for the small interim corpus). Kept here for reproducibility.
+infini-gram==2.6.0
