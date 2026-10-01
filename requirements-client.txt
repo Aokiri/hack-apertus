@@ -1,0 +1,4 @@
+# Real-client (CSCSClient) deps for the OpenAI-compatible Apertus endpoint. Imported lazily,
+# so the framework core (MockClient + pydantic/pyyaml) does not require these.
+openai==3.22.1
+python-dotenv==1.2.3
