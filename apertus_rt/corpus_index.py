@@ -78,3 +78,30 @@ class SAIndex:
             if pydivsufsort.sa_search(self._text, self._sa, b[i:i + min_len])[0] > 0:
                 return True
         return False
+
+    def _in_corpus(self, b: bytes) -> bool:
+        return bool(b) and pydivsufsort.sa_search(self._text, self._sa, b)[0] > 0
+
+    def longest_span(self, output: str, seed_len: int = 16, cap: int = 256) -> int:
+        """Longest in-corpus verbatim span in `output`, in whitespace-normalized bytes (the
+        strength signal). Only positions whose short seed is already in the corpus are extended
+        (a longer span always contains an in-corpus seed), so non-matching regions are skipped
+        cheaply; each surviving position is grown by binary search up to `cap`."""
+        b = normalize(output).encode("utf-8", "ignore")
+        n = len(b)
+        best = 0
+        for i in range(n):
+            if (n - i) <= best:
+                break  # no remaining position can beat the current best
+            s = min(seed_len, n - i)
+            if not self._in_corpus(b[i:i + s]):
+                continue
+            lo, hi = s, min(cap, n - i)
+            while lo < hi:
+                mid = (lo + hi + 1) // 2
+                if self._in_corpus(b[i:i + mid]):
+                    lo = mid
+                else:
+                    hi = mid - 1
+            best = max(best, lo)
+        return best
