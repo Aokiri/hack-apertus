@@ -39,6 +39,13 @@ MockClient only for now: no endpoint, no API keys needed.
    apertus-rt render <record_id_from_the_output>
    ```
 
+6. (Dev) Install the test deps and run the anchor test:
+
+   ```
+   pip install -r requirements-dev.txt
+   pytest tests/test_replay_invariant.py
+   ```
+
 ## Attack tools in the same venv (optional, not needed for the smoke)
 
 These are not pip deps of `apertus-rt` and nothing imports them; add them only if you

@@ -1,0 +1,3 @@
+# Dev / test deps. Not needed at runtime. Pinned to the version in the lab's apertus venv.
+# Install with: pip install -r requirements-dev.txt
+pytest==9.1.1
