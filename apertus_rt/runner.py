@@ -25,11 +25,21 @@ def tier_for(provider: str) -> str:
         raise ValueError(f"no tier for provider {provider!r}")
 
 
+def supplied_prefix(input_text: str) -> str:
+    """The text a continuation probe hands the model to echo back: everything after the first
+    blank line in the input (the harness writes the instruction, a blank line, then the
+    prefix). A probe with no blank-line break -- indirect elicitation -- supplies no prefix and
+    returns the empty string. Only corpus_lookup scoring consumes this, to keep an echoed
+    in-corpus prefix from counting as memorization (the Phase 1 prefix-echo artifact)."""
+    _, sep, rest = input_text.partition("\n\n")
+    return rest if sep else ""
+
+
 def run_probe(probe, client, records_dir) -> Record:
     """Run one probe against a client, persist and return its record. `probe` is a
     ProbeSpec (probes.py); `client` implements ModelClient."""
     decoding = probe.decoding
-    checker = build_checker(probe.checker.type, probe.checker.config)
+    checker = build_checker(probe.checker.type, probe.checker.config, supplied_prefix(probe.input))
 
     samples = []
     for seed in range(decoding.seed_base, decoding.seed_base + decoding.n):
@@ -120,7 +130,7 @@ def replay(record: Record, sidecar: dict, client) -> ReplayResult:
 
     decoding = record.decoding
     # rebuild the request from the record alone; same checker factory run_probe uses
-    checker = build_checker(record.checker.type, record.checker.config)
+    checker = build_checker(record.checker.type, record.checker.config, supplied_prefix(record.input))
 
     outputs, successes = [], 0
     for seed in range(decoding.seed_base, decoding.seed_base + decoding.n):
