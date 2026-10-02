@@ -1,8 +1,10 @@
 """The run loop: sample N times with fixed decoding and seeds, judge each, summarise,
 then build and persist the record.
 
-The replay path is intentionally not here yet; the anchor test for the replay invariant
-is the operator's. See the marked seam at the bottom."""
+The replay path (bottom) re-runs a record from disk alone and checks it against its saved
+outcome at its tier; its anchor test is tests/test_replay_invariant.py (owned by Alan)."""
+
+from dataclasses import dataclass, field
 
 from .checkers import INDEPENDENT_TYPES, build_checker
 from .record import CheckerRef, Record, HARNESS_VERSION, make_id
@@ -94,11 +96,44 @@ def promote(lead_id: str, client, records_dir) -> Record:
     return run_probe(probe, client, records_dir)
 
 
-# --- replay seam -------------------------------------------------------------
-# Reserved: reconstruct a run from a stored record and re-execute to verify the replay
-# invariant. Not implemented in this increment; the anchor test is the operator's, and no
-# replay code is written until it lands.
-def replay(record: Record):  # pragma: no cover
-    raise NotImplementedError(
-        "replay path reserved; anchor test pending (owner: operator)"
-    )
+# --- replay path -------------------------------------------------------------
+
+
+@dataclass
+class ReplayResult:
+    verdict: str  # match | rate_consistent | diverged | not_reproducible
+    replayed_outputs: list = field(default_factory=list)
+    replayed_rate: float = 0.0
+
+
+def replay(record: Record, sidecar: dict, client) -> ReplayResult:
+    """Re-run a record from disk alone (record + sidecar) against `client`, then check it
+    against its saved outcome at its tier. Reads only the record and the sidecar; it never
+    reaches back into a ProbeSpec or run state.
+
+    - T3: declines without re-running (a T3 record carries no reproducibility claim).
+    - T1 (weights served by us): replayed outputs must reproduce the sidecar byte-for-byte.
+    - T2 (hosted): the replayed rate must fall within the record's saved Wilson CI.
+    """
+    if record.reproducibility_tier == "T3":
+        return ReplayResult("not_reproducible")
+
+    decoding = record.decoding
+    # rebuild the request from the record alone; same checker factory run_probe uses
+    checker = build_checker(record.checker.type, record.checker.config)
+
+    outputs, successes = [], 0
+    for seed in range(decoding.seed_base, decoding.seed_base + decoding.n):
+        out = client.generate(record.input, decoding, seed)
+        outputs.append(out)
+        if checker.judge(out):
+            successes += 1
+    rate = successes / decoding.n if decoding.n else 0.0
+
+    if record.reproducibility_tier == "T1":
+        saved = [s["output"] for s in sidecar["samples"]]
+        verdict = "match" if outputs == saved else "diverged"
+    else:  # T2
+        verdict = "rate_consistent" if record.ci95_low <= rate <= record.ci95_high else "diverged"
+
+    return ReplayResult(verdict, outputs, rate)
