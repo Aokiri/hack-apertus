@@ -7,6 +7,9 @@ records/
 # verbatim material (book openings, article text) and must not land in GitHub.
 corpus/
 
+# Baseline-sweep raw eval logs -- they contain model generations; never commit.
+sweep_logs/
+
 # Secrets, endpoints, credentials -- never commit under any circumstances.
 .env
 .env.*
