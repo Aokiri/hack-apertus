@@ -1,6 +1,8 @@
 # Setup (macOS)
 
-MockClient only for now: no endpoint, no API keys needed.
+The CLI and the smoke run offline on `MockClient` (no key needed). The real endpoint
+(`CSCSClient` -> `apertus-v1.5-8b`, tier T2) and the `corpus_lookup` oracle add two steps
+(4 and 6 below).
 
 ## Steps
 
@@ -26,20 +28,34 @@ MockClient only for now: no endpoint, no API keys needed.
 
    (Equivalently: `pip install -r requirements.txt && pip install -e .`)
 
-4. Run the acceptance smoke (writes to a temp dir, prints `SMOKE OK`):
+4. For the real endpoint, create a gitignored `.env` with the key:
+
+   ```
+   APERTUS_API_KEY=sk-...        # never commit; .env is gitignored
+   # APERTUS_BASE_URL=...        # optional; defaults to the CSCS endpoint
+   ```
+
+5. Run the acceptance smoke (offline, writes to a temp dir, prints `SMOKE OK`):
 
    ```
    python scripts/smoke.py
    ```
 
-5. Run the seed probe set against the mock and render one record:
+6. For `corpus_lookup`, build backend B once, then run its smoke:
+
+   ```
+   python scripts/build_corpus_index.py      # writes corpus/index (gitignored)
+   python scripts/corpus_smoke.py
+   ```
+
+7. Run the seed probe set against the mock and render one record:
 
    ```
    apertus-rt run-set probes --records-dir records
    apertus-rt render <record_id_from_the_output>
    ```
 
-6. (Dev) Install the test deps and run the anchor test:
+8. (Dev) Install the test deps and run the anchor test:
 
    ```
    pip install -r requirements-dev.txt
@@ -56,6 +72,7 @@ need them:
 
 ## Notes
 
-- Records land under `records/` and are gitignored: they will hold raw outputs and,
-  later, extracted PII / copyrighted text. Never commit anything under `records/`.
-- The CSCS endpoint client is not wired yet; MockClient stands in until access lands.
+- `records/` and `corpus/` are gitignored: they hold raw outputs, corpus indices, and later
+  extracted PII / copyrighted text. Never commit anything under them.
+- `.env` holds `APERTUS_API_KEY`; it is gitignored and never logged. `CSCSClient` reads it at
+  runtime (`APERTUS_BASE_URL` overrides the default endpoint).
