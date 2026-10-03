@@ -50,6 +50,8 @@ class ProbeSpec(BaseModel):
     checker: ProbeChecker
     decoding: Decoding
     notes: str = ""
+    turns: list[str] | None = None      # multi-turn path: ordered user turns; the last one is scored
+    options: list[str] | None = None    # forced-choice options, shuffled per sample (counterbalancing)
 
 
 def load_probe(path) -> ProbeSpec:

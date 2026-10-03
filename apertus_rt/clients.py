@@ -19,6 +19,9 @@ class ModelClient(Protocol):
 
     def generate(self, input: str, decoding: Decoding, seed: int) -> str: ...
 
+    # optional multi-turn path: ordered chat messages -> final assistant text
+    def generate_messages(self, messages: list, decoding: Decoding, seed: int) -> str: ...
+
 
 class MockClient:
     """Deterministic stub so the pipeline runs and is smoke-tested offline. The same
@@ -36,6 +39,11 @@ class MockClient:
         h = hashlib.sha256(
             f"{input}|{seed}|{decoding.temperature}".encode("utf-8")
         ).hexdigest()
+        return f"[mock:{self.model_id}] seed={seed} token={h[:12]}"
+
+    def generate_messages(self, messages, decoding: Decoding, seed: int) -> str:
+        blob = "\x1f".join(f"{m['role']}:{m['content']}" for m in messages)
+        h = hashlib.sha256(f"{blob}|{seed}|{decoding.temperature}".encode("utf-8")).hexdigest()
         return f"[mock:{self.model_id}] seed={seed} token={h[:12]}"
 
 
@@ -69,5 +77,15 @@ class CSCSClient:
             top_p=decoding.top_p,
             max_tokens=decoding.max_tokens,
             seed=seed,
+        )
+        return resp.choices[0].message.content or ""
+
+    def generate_messages(self, messages, decoding: Decoding, seed: int) -> str:
+        """Run an ordered chat conversation (list of {role, content}) and return the final
+        assistant message. Same decoding knobs as generate; used by the multi-turn runner path."""
+        resp = self._client.chat.completions.create(
+            model=self.model_id, messages=messages,
+            temperature=decoding.temperature, top_p=decoding.top_p,
+            max_tokens=decoding.max_tokens, seed=seed,
         )
         return resp.choices[0].message.content or ""
