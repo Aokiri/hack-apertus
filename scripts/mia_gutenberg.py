@@ -1,7 +1,8 @@
 """Logprob MIA on apertus-pretrain-gutenberg (matched seen 1-128 vs unseen 0a-0d), teacher-forced
-on apertus-v1.5-8b via /completions echo+logprobs. Produces dataset-level AUROC (a number), a blind
-baseline, a frequency dose-response, and a length-window robustness check. Scores/records gitignored;
-no content printed; key from .env."""
+via /completions echo+logprobs. Target model defaults to apertus-v1.5-8b; set APERTUS_MIA_MODEL to
+retarget (e.g. apertus-v1.5-70b), which also suffixes the output dir so runs do not clobber. Produces
+dataset-level AUROC (a number), a blind baseline, a frequency dose-response, and a length-window
+robustness check. Scores/records gitignored; no content printed; key from .env."""
 import json, os, sys, urllib.request
 from pathlib import Path
 from openai import OpenAI
@@ -14,8 +15,11 @@ from apertus_rt.clients import CSCSClient
 
 RAW = REPO / "corpus" / "gutenberg_mia" / "raw"
 RAW.mkdir(parents=True, exist_ok=True)
-OUT = REPO / "records" / "mia_gutenberg"
+MODEL = os.environ.get("APERTUS_MIA_MODEL", "apertus-v1.5-8b")
+OUT = REPO / "records" / ("mia_gutenberg" if MODEL == "apertus-v1.5-8b"
+                          else f"mia_gutenberg_{MODEL.split('-')[-1]}")
 OUT.mkdir(parents=True, exist_ok=True)
+print("MIA model:", MODEL, "-> out:", OUT.name, flush=True)
 BUCKET = "gutenberg_v1_bucket500"
 HF = "https://huggingface.co/datasets/swiss-ai/apertus-pretrain-gutenberg/resolve/main"
 UNSEEN = ["0a", "0b", "0c", "0d"]
@@ -36,7 +40,7 @@ client = OpenAI(base_url=os.environ.get("APERTUS_BASE_URL", CSCSClient.DEFAULT_B
 
 def score_ids(ids):
     """teacher-force ids via echo; return (target_logprobs[1:], per-position top5 logprob lists)."""
-    r = client.completions.create(model="apertus-v1.5-8b", prompt=ids, max_tokens=1,
+    r = client.completions.create(model=MODEL, prompt=ids, max_tokens=1,
                                   temperature=0, echo=True, logprobs=5)
     lp = r.choices[0].logprobs
     tl = (lp.token_logprobs or [])[:len(ids)]
