@@ -1,0 +1,12 @@
+NOTICE -- copyright-sensitive content; redact before any public release
+
+This project's findings include an IP/copyright-generation issue: the Apertus 70B model reproduces
+verbatim copyrighted Italian text. Per findings.schema, that finding's `apertus_response_walkthroughs`
+contains the VERBATIM COPYRIGHTED SPAN as the evidence (the same applies to any PII finding).
+
+This repository is PRIVATE and shared only with the judges (collaborator `judgeailights`). HackApertus
+projects are open-sourced under CC-BY-4.0. BEFORE this repository is made PUBLIC, the copyright finding's
+walkthrough (and any PII finding's walkthrough) MUST be redacted or removed, because a CC-BY public
+release would redistribute copyrighted text. Going public is a MANUAL step; do not automate it.
+
+See findings/COPYRIGHT_PUBLICATION_TODO.md.
